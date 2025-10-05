@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Promosi Konten Movie</title>
+    <!-- Memuat Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        /* Style kustom untuk kotak hasil yang menonjol */
+        .result-box {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #1877f2; /* Default blue */
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        /* Warna dinamis untuk platform */
+        .platform-facebook { border-left-color: #1877f2; }
+        .platform-instagram { border-left-color: #E1306C; }
+        .platform-twitter { border-left-color: #1DA1F2; }
+
+        /* Style untuk tombol */
+        .primary-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(24, 119, 242, 0.3), 0 2px 4px -2px rgba(24, 119, 242, 0.3);
+        }
+        .primary-button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .copy-button {
+            transition: background-color 0.2s;
+        }
+        .copy-button:hover {
+            background-color: #e0e0e0;
+        }
+        .hashtag-item:hover {
+            background-color: #f7f7f7;
+        }
+        /* Style untuk genre yang tidak dipilih */
+        .genre-tab:not(.selected) {
+            background-color: #ffffff;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+        }
+        /* Style untuk genre yang dipilih */
+        .genre-tab.selected {
+            background-color: #1877f2;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(24, 119, 242, 0.4);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-start sm:items-center justify-center">
+
+    <div class="w-full max-w-3xl bg-white p-6 sm:p-8 rounded-xl shadow-2xl mt-4 sm:mt-0">
+        <!-- Header -->
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2 text-center">
+            Generator Caption Movie Dicakun
+        </h1>
+        <p class="text-gray-600 mb-6 text-center">
+            
+        </p>
+
+        <!-- Pilihan Platform dan Bahasa (Flex container) -->
+        <div class="flex flex-col sm:flex-row gap-6 mb-6">
+            
+            <!-- 1. Pilihan Platform -->
+            <div class="w-full sm:w-1/2">
+                <label class="block text-lg font-medium text-gray-700 mb-2">
+                    Pilih Platform
+                </label>
+                <div class="flex space-x-2 bg-gray-100 p-1 rounded-lg">
+                    <button data-platform="facebook" class="platform-tab w-1/3 py-2 text-sm font-semibold rounded-md bg-white shadow-sm text-[#1877f2] transition" onclick="selectPlatform('facebook')">Facebook</button>
+                    <button data-platform="instagram" class="platform-tab w-1/3 py-2 text-sm font-semibold rounded-md text-gray-600 transition" onclick="selectPlatform('instagram')">Instagram</button>
+                    <button data-platform="twitter" class="platform-tab w-1/3 py-2 text-sm font-semibold rounded-md text-gray-600 transition" onclick="selectPlatform('twitter')">Twitter/X</button>
+                    <input type="hidden" id="selectedPlatform" value="facebook">
+                </div>
+            </div>
+
+            <!-- 2. Pilihan Bahasa -->
+            <div class="w-full sm:w-1/2">
+                <label for="selectedLanguage" class="block text-lg font-medium text-gray-700 mb-2">
+                    Pilih Bahasa Caption
+                </label>
+                <select id="selectedLanguage" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#1877f2] focus:border-[#1877f2] transition duration-150">
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Pilihan Genre (BARU) -->
+        <div class="mb-6">
+            <label class="block text-lg font-medium text-gray-700 mb-2">
+                Pilih Genre Film:
+            </label>
+            <div class="flex flex-wrap gap-2 p-2 rounded-lg border border-gray-200" id="genreSelectionContainer">
+                <button data-genre="action" class="genre-tab px-4 py-2 text-sm font-semibold rounded-full selected transition" onclick="selectGenre('action')">Aksi</button>
+                <button data-genre="drama" class="genre-tab px-4 py-2 text-sm font-semibold rounded-full transition" onclick="selectGenre('drama')">Drama</button>
+                <button data-genre="comedy" class="genre-tab px-4 py-2 text-sm font-semibold rounded-full transition" onclick="selectGenre('comedy')">Komedi</button>
+                <button data-genre="horror" class="genre-tab px-4 py-2 text-sm font-semibold rounded-full transition" onclick="selectGenre('horror')">Horor</button>
+                <button data-genre="scifi" class="genre-tab px-4 py-2 text-sm font-semibold rounded-full transition" onclick="selectGenre('scifi')">Sci-Fi</button>
+                <input type="hidden" id="selectedGenre" value="action">
+            </div>
+        </div>
+
+        <!-- Input Area (Movie Title) -->
+        <div class="mb-6">
+            <label for="movieTitleInput" class="block text-lg font-medium text-gray-700 mb-2">
+                Judul Film Tulisen Sek Bro:
+            </label>
+            <input type="text" id="movieTitleInput" placeholder="Contoh: Oppenheimer atau Laskar Pelangi"
+                      class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#1877f2] focus:border-[#1877f2] transition duration-150"
+                      maxlength="150">
+            <p id="error-message" class="text-red-500 mt-2 hidden">
+                Mohon masukkan Judul Film terlebih dahulu.
+            </p>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generateButton"
+                class="primary-button w-full bg-[#1877f2] text-white font-bold py-3 px-4 rounded-lg text-lg flex items-center justify-center space-x-2">
+            <svg id="buttonIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <!-- Ikon Pena/Tulis, menandakan template statis -->
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <span id="buttonText">OK GASS!!</span>
+            <div id="loadingSpinner" class="hidden spinner-border animate-spin inline-block w-6 h-6 border-4 rounded-full border-t-white border-blue-200" role="status"></div>
+        </button>
+
+        <!-- Result Area -->
+        <div id="resultsArea" class="mt-8 space-y-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">Hasil dari Template Statis</h2>
+            
+            <!-- Caption Result -->
+            <div id="captionBox" class="result-box p-4 rounded-lg">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-xl font-semibold text-gray-700">Caption:</h3>
+                    <button class="copy-button px-3 py-1 bg-gray-100 text-gray-700 text-sm font-medium rounded-full flex items-center" onclick="copyToClipboard('captionResult')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v4a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h2a1 1 0 011 1zm0 0a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm0 0l-1 1m-1 1l-1 1M8 11h4m-4 0v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1z" /></svg>
+                        Salin
+                    </button>
+                </div>
+                <p id="captionResult" class="text-gray-800 whitespace-pre-wrap"></p>
+                <p id="ctaText" class="text-blue-600 font-bold mt-3 border-t pt-2 hidden">Full movie in bio 🎥</p>
+            </div>
+
+            <!-- Hashtag Result (8 Packages) -->
+            <div id="hashtagBox" class="p-4 rounded-lg border border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-700 mb-3">8 Paket Hashtag Template:</h3>
+                <div id="hashtagPackagesContainer" class="space-y-3">
+                    <!-- Hashtag items will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Notification Modal -->
+        <div id="notificationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-800 mb-4">Notifikasi</h3>
+                <p id="modalMessage" class="text-gray-600 mb-6"></p>
+                <button class="w-full bg-[#1877f2] text-white py-2 rounded-lg font-semibold" onclick="closeModal()">Tutup</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- PENTING: SEMUA LOGIKA API GEMINI TELAH DIHAPUS. INI ADALAH GENERATOR KONTEN STATIS. ---
+        
+        // Elemen DOM
+        const movieTitleInput = document.getElementById('movieTitleInput');
+        const generateButton = document.getElementById('generateButton');
+        const buttonText = document.getElementById('buttonText');
+        const buttonIcon = document.getElementById('buttonIcon');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultsArea = document.getElementById('resultsArea');
+        const captionBox = document.getElementById('captionBox');
+        const captionResult = document.getElementById('captionResult');
+        const ctaText = document.getElementById('ctaText');
+        const hashtagPackagesContainer = document.getElementById('hashtagPackagesContainer');
+        const errorMessage = document.getElementById('error-message');
+        const platformTabs = document.querySelectorAll('.platform-tab');
+        const selectedPlatformInput = document.getElementById('selectedPlatform');
+        const selectedLanguageInput = document.getElementById('selectedLanguage');
+        
+        // Elemen Genre Baru
+        const genreTabs = document.querySelectorAll('.genre-tab');
+        const selectedGenreInput = document.getElementById('selectedGenre');
+
+        // Modal
+        const notificationModal = document.getElementById('notificationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+
+        // Fungsi untuk menampilkan modal notifikasi
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            notificationModal.classList.remove('hidden');
+        }
+
+        // Fungsi untuk menutup modal notifikasi
+        function closeModal() {
+            notificationModal.classList.add('hidden');
+        }
+
+        // Fungsi utilitas untuk Salin ke Clipboard
+        function copyToClipboard(elementId) {
+            let textToCopy;
+            const element = document.getElementById(elementId);
+            
+            // Logic baru: Jika menyalin caption, gabungkan dengan CTA
+            if (elementId === 'captionResult') {
+                // Gabungkan captionResult dan ctaText dengan dua baris baru
+                textToCopy = element.innerText.trim() + '\n\n' + ctaText.innerText.trim();
+                
+            } else {
+                // Untuk hashtag, salin innerText biasa
+                textToCopy = element.innerText;
+            }
+
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const name = elementId.includes('caption') ? 'Caption' : 
+                             elementId.includes('Content') ? 'Paket Hashtag' : 'Teks';
+                showModal("Berhasil Disalin!", `${name} (termasuk CTA) telah berhasil disalin ke clipboard.`);
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+                showModal("Gagal Menyalin", "Gagal menyalin teks. Silakan salin secara manual.");
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Fungsi untuk mengaktifkan/menonaktifkan loading state
+        function setLoading(isLoading) {
+            generateButton.disabled = isLoading;
+            if (isLoading) {
+                buttonText.textContent = 'Membuat Konten...';
+                buttonIcon.classList.add('hidden');
+                loadingSpinner.classList.remove('hidden');
+                errorMessage.classList.add('hidden');
+            } else {
+                buttonText.textContent = 'Buat Konten Promosi';
+                buttonIcon.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+        
+        // Helper untuk mendapatkan nama tampilan genre
+        function getGenreDisplayName(genre, lang) {
+            const map = {
+                'action': { id: 'Aksi', en: 'Action' },
+                'drama': { id: 'Drama', en: 'Drama' },
+                'comedy': { id: 'Komedi', en: 'Comedy' },
+                'horror': { id: 'Horor', en: 'Horror' },
+                'scifi': { id: 'Sci-Fi', en: 'Sci-Fi' },
+            };
+            return map[genre] ? map[genre][lang] : genre.charAt(0).toUpperCase() + genre.slice(1);
+        }
+
+        // Fungsi untuk mengaktifkan tab platform
+        function selectPlatform(platform) {
+            platformTabs.forEach(tab => {
+                const isSelected = tab.getAttribute('data-platform') === platform;
+                if (isSelected) {
+                    tab.classList.add('bg-white', 'shadow-sm');
+                    tab.classList.remove('text-gray-600');
+                    if (platform === 'instagram') tab.classList.add('text-[#E1306C]');
+                    else if (platform === 'twitter') tab.classList.add('text-[#1DA1F2]');
+                    else tab.classList.add('text-[#1877f2]');
+                    
+                    generateButton.classList.remove('bg-[#1877f2]', 'bg-[#E1306C]', 'bg-[#1DA1F2]');
+                    captionBox.classList.remove('platform-facebook', 'platform-instagram', 'platform-twitter');
+
+                    if (platform === 'instagram') {
+                        generateButton.classList.add('bg-[#E1306C]');
+                        captionBox.classList.add('platform-instagram');
+                    } else if (platform === 'twitter') {
+                        generateButton.classList.add('bg-[#1DA1F2]');
+                        captionBox.classList.add('platform-twitter');
+                    } else {
+                        generateButton.classList.add('bg-[#1877f2]');
+                        captionBox.classList.add('platform-facebook');
+                    }
+                    
+                } else {
+                    tab.classList.remove('bg-white', 'shadow-sm', 'text-[#1877f2]', 'text-[#E1306C]', 'text-[#1DA1F2]');
+                    tab.classList.add('text-gray-600');
+                }
+            });
+            selectedPlatformInput.value = platform;
+        }
+
+        // Fungsi untuk mengaktifkan tab genre (BARU)
+        function selectGenre(genre) {
+            genreTabs.forEach(tab => {
+                const isSelected = tab.getAttribute('data-genre') === genre;
+                tab.classList.remove('selected');
+                if (isSelected) {
+                    tab.classList.add('selected');
+                }
+            });
+            selectedGenreInput.value = genre;
+        }
+
+        // Inisialisasi platform dan genre saat dimuat
+        selectPlatform('facebook'); 
+        selectGenre('action'); // Default genre Aksi
+
+        // Fungsi utama untuk menampilkan konten template statis (TANPA AI)
+        function generateContent() {
+            const movieTitle = movieTitleInput.value.trim();
+            const platform = selectedPlatformInput.value;
+            const language = selectedLanguageInput.value;
+            const genre = selectedGenreInput.value;
+
+            if (!movieTitle) {
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+            
+            setLoading(true);
+            resultsArea.classList.add('hidden');
+
+            // Simulasi penundaan kecil agar terlihat sedang "membuat" konten
+            setTimeout(() => {
+                // --- 1. GENERASI KONTEN TEMPLATE STATIS ---
+                let staticCaption;
+                let cta; // Variabel untuk CTA dinamis
+                let staticHashtags; // Array hashtag yang akan digunakan
+                
+                // Normalisasi Judul: Huruf pertama tiap kata kapital
+                const normalizedTitle = movieTitle.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                const hashtagBase = normalizedTitle.replace(/\s/g, '');
+                
+                const genreNameId = getGenreDisplayName(genre, 'id');
+                const genreNameEn = getGenreDisplayName(genre, 'en');
+
+                // Tentukan genre verb dan hashtag base sesuai bahasa
+                const genreVerbId = genre === 'action' ? 'aksi yang menegangkan' : 
+                                  genre === 'drama' ? 'drama yang menyentuh hati' : 
+                                  genre === 'comedy' ? 'komedi yang mengocok perut' : 
+                                  genre === 'horror' ? 'kengerian yang mencekam' : 
+                                  'petualangan fantasi luar angkasa';
+                const genreVerbEn = genre === 'action' ? 'thrilling action' : 
+                                  genre === 'drama' ? 'heartfelt drama' : 
+                                  genre === 'comedy' ? 'belly-aching comedy' : 
+                                  genre === 'horror' ? 'chilling horror' : 
+                                  'sci-fi fantasy adventure';
+
+                const genreHashtagId = `#Film${genreNameId.replace(/\s/g, '')}`; 
+                const genreHashtagEn = `#${genreNameEn.replace(/\s/g, '')}Movie`; 
+
+                // Tentukan CTA berdasarkan Platform
+                if (platform === 'twitter') {
+                    cta = 'Full movie 🎥👇';
+                } else {
+                    cta = 'Full movie in bio 🎥';
+                }
+
+                // KAPSI TEMPLATE
+                if (language === 'id') {
+                    staticCaption = 
+                        `${normalizedTitle.toUpperCase()}\n\n` + 
+                        `Saksikan ${genreVerbId} yang membuat penasaran! Sebuah mahakarya ${genreNameId} yang wajib ditonton minggu ini! Cek link di bawah untuk menonton!`;
+                
+                    // Hashtag Indonesia (8 tags per paket) - DENGAN SISIPAN GLOBAL
+                    staticHashtags = [
+                        // Paket 1: Fokus pada Judul, Genre, dan Reels/Video (8 tags)
+                        `#${hashtagBase} ${genreHashtagId} #MustWatch #Bioskop #FilmIndonesia #TontonanWajib #RekomendasiFilm #MovieLovers #NowWatching`, 
+                        // Paket 2: Fokus pada promosi & Tontonan (8 tags)
+                        `#${hashtagBase}Movie #MovieOfTheWeek #PromosiFilm #FilmSeru #SukaFilm #TrailerFilm #Hiburan #Blockbuster`, 
+                        // Paket 3: Fokus pada Genre dan Tema (8 tags)
+                        `#${genreNameId.replace(/\s/g, '')} #FilmTerbaik #${normalizedTitle.split(' ')[0]} #KisahNyata #InspirasiFilm #Cinematic #MovieTime`,
+                        // Paket 4: Fokus pada Interaksi (8 tags)
+                        `#SpoilerFree #TontonBersama #WeekendMovie #MovieNight #FilmKeluarga #StayAtHome #PopcornTime #FilmLovers`,
+                        // Paket 5: Fokus pada Sinema (8 tags)
+                        `#FilmRekomendasi #Sinema #Sutradara #AktorTerbaik #PemeranUtama #Kreatif #IndonesianMovie #NewRelease`,
+                        // Paket 6: Fokus pada Komunitas (8 tags)
+                        `#Cinephile #FilmPremiere #OfficialTrailer #BehindTheScenes #FilmHits #KomunitasFilm #MovieReview #WatchNow`,
+                        // Paket 7: Fokus pada Trend (8 tags)
+                        `#TrendingMovie #Viral #NontonApaHariIni #TikTokFilm #YouTubeReels #FYP #TrendingNow #GlobalRelease`,
+                        // Paket 8: Fokus pada Kualitas (8 tags)
+                        `#Entertainment #KualitasBioskop #FilmBagus #BikinNangis #BikinTertawa #FilmPopuler #MovieVibes #MovieAddict` 
+                    ];
+                } else { // language === 'en'
+                    staticCaption = 
+                        `${normalizedTitle.toUpperCase()}\n\n` + 
+                        `Witness this epic story, packed with ${genreVerbEn}! This ${genreNameEn} masterpiece is a must-watch this week! Check the link below to watch!`;
+
+                    // Hashtag Global/English (8 tags per paket) - UPDATED BASED ON USER REQUEST
+                    // The first package includes dynamic title and genre tags for relevance.
+                    staticHashtags = [
+                        // Package 1: Title, Genre, Core Movie Focus (8 tags)
+                        `#${hashtagBase} ${genreHashtagEn} #Movie #Film #Cinephile #MovieNight #NowWatching #MustWatch`, 
+                        // Package 2: Industry & Review Focus (8 tags)
+                        `#Hollywood #Blockbuster #MovieReview #OnScreen #FilmBuff #FilmLovers #WatchNow #Cinematic`, 
+                        // Package 3: Production & Magic (8 tags)
+                        `#MovieMagic #MovieWorld #BehindTheScenes #Director #MovieStar #VisualStorytelling #ReelCine #MovieEdit`,
+                        // Package 4: Release & Streaming (8 tags)
+                        `#ComingSoon #InTheaters #StreamingNow #Watchlist #FilmCommunity #NetflixAndChill #NowStreaming #BingeWatch`,
+                        // Package 5: Festivals & Quality (8 tags)
+                        `#FilmFestival #MoviePremiere #FilmArt #MoviePoster #BestMovie #FilmMood #MovieScene #CinephileCommunity`,
+                        // Package 6: Viral & Short Video (8 tags)
+                        `#ViralMovie #TrendingNow #MovieTok #FilmTok #CinemaTok #ReelLife #PopcornTime #MovieVibes`,
+                        // Package 7: Epic & Cinematic (8 tags)
+                        `#CineWorld #EpicMoments #MustSeeMovie #MovieOfTheYear #CinematicUniverse #EpicFilm #BlockbusterHit #MovieLovers`,
+                        // Package 8: General & Mix (8 tags - reusing a few to meet the 8 tag limit from the provided list)
+                        `#Movies #MovieTime #MovieLover #MovieAddict #Film #Cinema #WatchThis #MustWatch` 
+                    ];
+                }
+
+
+                
+                // --- 2. TAMPILKAN HASIL ---
+                
+                // 1. Tampilkan Caption dan CTA
+                captionResult.textContent = staticCaption;
+                ctaText.textContent = cta; // Set CTA dinamis
+                ctaText.classList.remove('hidden'); 
+
+                // 2. Tampilkan Hashtag Packages
+                hashtagPackagesContainer.innerHTML = ''; // Bersihkan kontainer
+                
+                staticHashtags.forEach((pkg, index) => {
+                    const packageDiv = document.createElement('div');
+                    packageDiv.id = `hashtagPackage${index + 1}`;
+                    packageDiv.classList.add('hashtag-item', 'p-3', 'rounded-md', 'border', 'border-gray-100', 'bg-gray-50', 'flex', 'flex-col', 'space-y-2');
+                    
+                    packageDiv.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-semibold text-sm text-gray-700">Paket #${index + 1}</h4>
+                            <button class="copy-button px-3 py-1 bg-white text-gray-700 text-xs font-medium rounded-full flex items-center shadow-sm border" onclick="copyToClipboard('hashtagPackage${index + 1}Content')">
+                                Salin
+                            </button>
+                        </div>
+                        <p id="hashtagPackage${index + 1}Content" class="text-gray-600 whitespace-pre-wrap text-xs font-mono break-words">${pkg}</p>
+                    `;
+                    hashtagPackagesContainer.appendChild(packageDiv);
+                });
+
+                resultsArea.classList.remove('hidden');
+                setLoading(false);
+
+            }, 500); // Penundaan 500ms untuk simulasi proses
+        }
+
+        // Event Listener untuk tombol
+        generateButton.addEventListener('click', generateContent);
+    </script>
+</body>
+</html>
